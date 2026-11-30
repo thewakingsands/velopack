@@ -148,6 +148,8 @@ public class WindowsPackTests
             .Select(Path.GetFileName)
             .Single(n => !n.Equals("Update.exe", StringComparison.OrdinalIgnoreCase));
 
+        // The launcher is named after the package id, not the title.
+        Assert.Equal($"{id}.exe", portableLauncherName);
         Assert.Equal(portableLauncherName, updaterLauncherName);
     }
 

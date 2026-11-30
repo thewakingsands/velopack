@@ -605,15 +605,17 @@ public class MsiTests
         string msiPath = Path.Combine(tmpReleaseDir, $"{id}-win.msi");
         Assert.True(File.Exists(msiPath));
 
-        // in MSI "Formatted" columns, square brackets are property-reference syntax and must be
-        // escaped as [\[] / [\]] or they get stripped, breaking shortcut targets and ARP (#946)
-        const string escapedStub = @"[INSTALLFOLDER]BracketApp [\[]Staging[\]].exe";
+        // The launcher is named after the package id, which cannot contain brackets (NuGet id rules),
+        // so the stub target needs no escaping; only the title-derived DisplayName and shortcut names do.
+        // In MSI "Formatted" columns, square brackets are property-reference syntax and must be
+        // escaped as [\[] / [\]] or they get stripped (#946).
+        var stubTarget = $"[INSTALLFOLDER]{id}.exe";
 
         using Database db = new Database(msiPath);
 
         var shortcutTargets = db.ExecuteStringQuery("SELECT `Target` FROM `Shortcut`");
         Assert.Equal(2, shortcutTargets.Count);
-        Assert.All(shortcutTargets, t => Assert.Equal(escapedStub, t));
+        Assert.All(shortcutTargets, t => Assert.Equal(stubTarget, t));
 
         // shortcut names are Filename columns (not Formatted), brackets must remain literal
         var shortcutNames = db.ExecuteStringQuery("SELECT `Name` FROM `Shortcut`");
@@ -623,7 +625,7 @@ public class MsiTests
         Assert.Equal(@"BracketApp [\[]Staging[\]]", displayName);
 
         var displayIcon = db.ExecuteScalar("SELECT `Value` FROM `Registry` WHERE `Name` = 'DisplayIcon'") as string;
-        Assert.Equal(escapedStub, displayIcon);
+        Assert.Equal(stubTarget, displayIcon);
     }
 
     [Theory]
@@ -837,8 +839,8 @@ public class MsiTests
         using var _1 = TempUtil.GetTempDirectory(out var releaseDir);
 
         string id = "MsiUpgradeTest";
-        // a title distinct from the ID: shortcuts/stub use the title, but cleanup paths
-        // (LocalAppData fallback, temp, ARP key) must be derived from the ID
+        // a title distinct from the ID: shortcut names use the title, the launcher is named after the ID,
+        // and cleanup paths (LocalAppData fallback, temp, ARP key) must be derived from the ID
         string title = "Msi Upgrade Test App";
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         var installDir = Path.Combine(localAppData, id);
