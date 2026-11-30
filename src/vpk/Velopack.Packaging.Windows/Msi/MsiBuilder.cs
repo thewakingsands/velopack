@@ -165,7 +165,7 @@ public static class MsiBuilder
             UpgradeCodeGuid = GuidUtil.CreateGuidFromHash($"{options.PackId}:UpgradeCode").ToString(),
             ComponentGenerationSeedGuid = GuidUtil.CreateGuidFromHash($"{options.PackId}:INSTALLFOLDER").ToString(),
             IconPath = options.Icon,
-            StubFileName = (options.PackTitle ?? options.PackId) + ".exe",
+            StubFileName = options.PackId + ".exe",
             MainExeFileName = options.EntryExecutableName,
             NoStub = options.NoStub,
             DesktopShortcut = shortcuts.HasFlag(ShortcutLocation.Desktop),

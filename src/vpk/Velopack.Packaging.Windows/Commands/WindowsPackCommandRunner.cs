@@ -98,9 +98,9 @@ public class WindowsPackCommandRunner : PackageBuilder<WindowsPackOptions, Windo
         File.Copy(updatePath, Path.Combine(packDir, "Squirrel.exe"), true);
 
         // create a stub for portable / MSI packages. The stub is named after the
-        // final launcher name (packTitle) rather than the main exe, so that when the
-        // updater re-extracts it on update (stripping the "_ExecutionStub" suffix) it
-        // produces the same launcher name that was created at pack time. See #982.
+        // package id rather than the main exe, so that when the updater re-extracts it
+        // on update (stripping the "_ExecutionStub" suffix) it produces the same
+        // launcher name that was created at pack time. See #982.
         //
         // --noStub skips it here rather than later, so the stub is absent from the
         // .nupkg as well as from the portable package. That is the part that makes it

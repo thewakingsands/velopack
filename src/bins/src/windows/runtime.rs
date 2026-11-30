@@ -21,7 +21,7 @@ pub struct Request<'a> {
     pub stub: &'a Path,
 }
 
-/// The stub vpk made for this app, in `dir`. vpk names it after the package id, which must match its `GetStubBaseName`.
+/// The stub vpk made for this app, in `dir`. vpk names it after the package id, which must match vpk's `GetStubBaseName`.
 pub fn stub_path(dir: &Path, locator: &VelopackLocator) -> PathBuf {
     dir.join(format!("{}.exe", locator.get_manifest_id()))
 }
