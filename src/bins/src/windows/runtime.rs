@@ -21,9 +21,9 @@ pub struct Request<'a> {
     pub stub: &'a Path,
 }
 
-/// The stub vpk made for this app, in `dir`. vpk names it after the app's title, not its main executable.
+/// The stub vpk made for this app, in `dir`. vpk names it after the package id, which must match its `GetStubBaseName`.
 pub fn stub_path(dir: &Path, locator: &VelopackLocator) -> PathBuf {
-    dir.join(format!("{}.exe", locator.get_manifest_title()))
+    dir.join(format!("{}.exe", locator.get_manifest_id()))
 }
 
 /// Whether the package in `app_dir` names a runtime that is not whole there.
@@ -163,4 +163,19 @@ pub fn repair_before_start(locator: &VelopackLocator) -> bool {
     }
     super::ensure_start_menu_shortcut(locator);
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::stub_path;
+    use std::path::Path;
+    use velopack::bundle::Manifest;
+    use velopack::locator::{VelopackLocator, VelopackLocatorConfig};
+
+    #[test]
+    fn stub_path_uses_package_id() {
+        let manifest = Manifest { id: "LookingGrass".into(), title: "透镜草".into(), ..Manifest::default() };
+        let locator = VelopackLocator::new_with_manifest(VelopackLocatorConfig::default(), manifest);
+        assert_eq!(stub_path(Path::new(r"C:\app"), &locator), Path::new(r"C:\app").join("LookingGrass.exe"));
+    }
 }

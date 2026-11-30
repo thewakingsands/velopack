@@ -428,7 +428,8 @@ public class WindowsPackCommandRunner : PackageBuilder<WindowsPackOptions, Windo
     // Base name (without extension) for the portable / MSI launcher stub. Kept in sync
     // with the stub file created inside the package so the updater reproduces the same
     // launcher name when it strips the "_ExecutionStub" suffix on update. See #982.
-    private string GetStubBaseName() => Options.PackTitle ?? Options.PackId;
+    // The title may be any text, so the launcher is named after the package id (as the Rust runtime does).
+    private string GetStubBaseName() => Options.PackId;
 
     private string GetStubFileName() => GetStubBaseName() + ".exe";
 
