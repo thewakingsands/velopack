@@ -127,15 +127,33 @@ pub fn repair_before_start(locator: &VelopackLocator) -> bool {
     if !app_dir.join(runtime::SPEC_FILE).is_file() {
         return true;
     }
-    let title = locator.get_manifest_title();
+    let manifest = locator.get_manifest();
+    let title = &manifest.title;
+    let mut prerequisites_ready = false;
     loop {
-        let result = (|| -> Result<()> {
+        let result = (|| -> Result<bool> {
             if !is_missing(&app_dir, locator)? {
-                return Ok(());
+                return Ok(true);
             }
             info!("The runtime in {:?} is not whole, preparing it.", app_dir);
             let _mutex = locator.try_get_exclusive_lock()?;
-            let reporter = dialogs::progress::show_runtime_progress(&title);
+            if !prerequisites_ready {
+                match super::prerequisite::prompt_and_install_all_missing(
+                    title,
+                    &manifest.version.to_string(),
+                    &manifest.runtime_dependencies,
+                    None,
+                ) {
+                    Ok(true) => prerequisites_ready = true,
+                    Ok(false) => return Ok(false),
+                    Err(error) => {
+                        error!("Unable to install application prerequisites: {:?}", error);
+                        dialogs::show_generic_error(title, &error.to_string());
+                        return Ok(false);
+                    }
+                }
+            }
+            let reporter = dialogs::progress::show_runtime_progress(title);
             let root = locator.get_root_dir();
             let stub = stub_path(&root, locator);
             let request = Request { app_dir: &app_dir,
@@ -145,17 +163,18 @@ pub fn repair_before_start(locator: &VelopackLocator) -> bool {
                                     stub: &stub };
             let result = prepare(&request, reporter.as_ref());
             reporter.close();
-            result
+            result.map(|()| true)
         })();
         match result {
-            Ok(()) => break,
+            Ok(true) => break,
+            Ok(false) => return false,
             Err(e) if e.downcast_ref::<Cancelled>().is_some() => {
                 info!("The user cancelled preparing the runtime.");
                 return false;
             }
             Err(e) => {
                 error!("Unable to prepare the runtime: {:?}", e);
-                if !dialogs::show_runtime_failed(&title, &failure_message(&e, false)) {
+                if !dialogs::show_runtime_failed(title, &failure_message(&e, false)) {
                     return false;
                 }
             }
