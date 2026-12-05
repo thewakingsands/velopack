@@ -160,6 +160,33 @@ pub fn show_setup_missing_dependencies_dialog(app_name: &str, _app_version: &str
     show_ok_cancel(&title, &header, &body, Some(&button))
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UninstallChoice {
+    KeepData,
+    DeleteData,
+    Cancel,
+}
+
+pub fn show_uninstall_confirmation(app_title: &str) -> UninstallChoice {
+    if get_silent() {
+        return UninstallChoice::KeepData;
+    }
+
+    let title = locale_strings::uninstall_confirm_title(app_title);
+    let body = locale_strings::uninstall_confirm_body();
+    // xdialog displays buttons in reverse order and makes the last the default.
+    let buttons = vec![
+        locale_strings::btn_cancel(),
+        locale_strings::btn_uninstall_delete_data(),
+        locale_strings::btn_uninstall_keep_data(),
+    ];
+    match show_message(&title, &title, &body, general_icon(XDialogIcon::Warning), buttons) {
+        Ok(XDialogResult::ButtonPressed(2)) => UninstallChoice::KeepData,
+        Ok(XDialogResult::ButtonPressed(1)) => UninstallChoice::DeleteData,
+        _ => UninstallChoice::Cancel,
+    }
+}
+
 pub fn show_uninstall_complete_with_errors_dialog(app_title: &str, log_path: Option<&Path>) {
     if get_silent() {
         return;

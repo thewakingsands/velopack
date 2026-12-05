@@ -26,6 +26,12 @@ restart-body = Your computer needs to restart before setup can continue. Please 
 missing-deps-header = Additional Components Required
 missing-deps-body = { $app_title } needs the following to be installed first: { $deps }. Would you like to download and install them now?
 
+# Uninstall confirmation (uninstall.rs)
+uninstall-confirm-title = Uninstall { $app_title }
+uninstall-confirm-body = Also delete user data? User data includes application settings, installed plugins, and their data.
+btn-uninstall-keep-data = Keep data and uninstall
+btn-uninstall-delete-data = Delete data and uninstall
+
 # Uninstall with errors (uninstall)
 uninstall-errors-header = Uninstall Finished with Problems
 uninstall-errors-body = { $app_title } was uninstalled, but some files or folders could not be removed. You can delete them manually, or reinstall the application and try uninstalling again.

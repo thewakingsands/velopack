@@ -268,6 +268,10 @@ pub const FORK_KEYS: &[&str] = &[
     SETUP_RUNTIME_DOWNLOAD,
     SETUP_RUNTIME_INVALID,
     SETUP_RUNTIME_OTHER,
+    UNINSTALL_CONFIRM_TITLE,
+    UNINSTALL_CONFIRM_BODY,
+    BTN_UNINSTALL_KEEP_DATA,
+    BTN_UNINSTALL_DELETE_DATA,
 ];
 pub const BTN_RETRY: &str = "btn-retry";
 pub const BTN_START: &str = "btn-start";
@@ -289,6 +293,10 @@ pub const RUNTIME_FAILED_OTHER: &str = "runtime-failed-other";
 pub const SETUP_RUNTIME_DOWNLOAD: &str = "setup-runtime-download";
 pub const SETUP_RUNTIME_INVALID: &str = "setup-runtime-invalid";
 pub const SETUP_RUNTIME_OTHER: &str = "setup-runtime-other";
+pub const UNINSTALL_CONFIRM_TITLE: &str = "uninstall-confirm-title";
+pub const UNINSTALL_CONFIRM_BODY: &str = "uninstall-confirm-body";
+pub const BTN_UNINSTALL_KEEP_DATA: &str = "btn-uninstall-keep-data";
+pub const BTN_UNINSTALL_DELETE_DATA: &str = "btn-uninstall-delete-data";
 
 #[cfg(test)]
 mod tests {
@@ -323,6 +331,7 @@ mod tests {
             &[OVERWRITE_ALREADY_INSTALLED, OVERWRITE_REPAIR_BODY],
             &[OVERWRITE_OLDER_INSTALLED, OVERWRITE_UPDATE_BODY],
             &[OVERWRITE_NEWER_INSTALLED, OVERWRITE_DOWNGRADE_BODY],
+            &[UNINSTALL_CONFIRM_TITLE, UNINSTALL_CONFIRM_BODY],
             &[UNINSTALL_PROGRESS_HEADER, UNINSTALL_PROGRESS_BODY],
             &[UNINSTALL_HEADER, UNINSTALL_BODY],
             &[UNINSTALL_ERRORS_HEADER, UNINSTALL_ERRORS_BODY],

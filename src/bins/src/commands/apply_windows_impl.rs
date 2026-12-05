@@ -263,6 +263,9 @@ pub fn apply_package_impl(old_locator: &VelopackLocator, package: &PathBuf, hook
                 warn!("Failed to compare Update.exe locations: {} (non-fatal)", e);
             }
         }
+        if let Err(e) = super::uninstall::copy_uninstall_exe(default_update_exe, new_locator.get_is_portable()) {
+            warn!("Failed to update uninstall.exe: {} (non-fatal)", e);
+        }
 
         // Sync stub executable(s) to root directory.
         let _ = bundle.extract_stubs_to_dir(&root_path);
