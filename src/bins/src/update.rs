@@ -75,6 +75,9 @@ fn root_command() -> Command {
 
 #[cfg(target_os = "windows")]
 fn try_parse_command_line_matches(input_args: Vec<String>) -> Result<ArgMatches> {
+    let is_uninstall = env::current_exe()?
+        .file_name()
+        .is_some_and(|name| name.eq_ignore_ascii_case(commands::UNINSTALL_EXE_NAME));
     // Split the arguments manually to handle the legacy `--flag=value` syntax
     // Also, replace `--processStartAndWait` with `--processStart --wait`
     let mut args = Vec::new();
@@ -83,6 +86,9 @@ fn try_parse_command_line_matches(input_args: Vec<String>) -> Result<ArgMatches>
     for arg in input_args {
         if preserve || first {
             args.push(arg);
+            if first && is_uninstall {
+                args.push("uninstall".to_string());
+            }
             first = false;
         } else if arg == "--" {
             args.push("--".to_string());
@@ -209,7 +215,7 @@ fn main_inner() -> Result<()> {
 
     let result = match subcommand {
         #[cfg(target_os = "windows")]
-        "uninstall" => uninstall(location_context, subcommand_matches).map_err(|e| anyhow!("Uninstall error: {}", e)),
+        "uninstall" => uninstall(location_context, &desired_log_file).map_err(|e| anyhow!("Uninstall error: {}", e)),
         #[cfg(target_os = "windows")]
         "update-self" => update_self(location_context, subcommand_matches).map_err(|e| anyhow!("Update-self error: {}", e)),
         "start" => start(location_context, subcommand_matches).map_err(|e| anyhow!("Start error: {}", e)),
@@ -311,10 +317,18 @@ fn start(context: LocationContext, matches: &ArgMatches) -> Result<()> {
 }
 
 #[cfg(target_os = "windows")]
-fn uninstall(context: LocationContext, _matches: &ArgMatches) -> Result<()> {
-    info!("Command: Uninstall");
+fn uninstall(context: LocationContext, log_path: &std::path::Path) -> Result<()> {
     let locator = auto_locate_app_manifest(context)?;
-    commands::uninstall(&locator, true)
+    if locator.get_is_msi_install() {
+        bail!("MSI installation detected. Uninstall should be performed via msiexec, not Update.exe.");
+    }
+
+    let choice = dialogs::show_uninstall_confirmation(&locator.get_manifest_title());
+    if choice == dialogs::UninstallChoice::Cancel {
+        return Ok(());
+    }
+
+    commands::uninstall(&locator, true, choice == dialogs::UninstallChoice::DeleteData, Some(log_path))
 }
 
 #[cfg(target_os = "windows")]

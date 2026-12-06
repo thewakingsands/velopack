@@ -46,6 +46,8 @@ pub fn test_install_apply_uninstall() {
     assert!(lnk_start_1.exists());
 
     assert!(tmp_buf.join("Update.exe").exists());
+    let uninstall_exe = tmp_buf.join("uninstall.exe");
+    assert!(uninstall_exe.is_file());
     assert!(tmp_buf.join("current").join("AvaloniaCrossPlat.exe").exists());
     assert!(tmp_buf.join("current").join("sq.version").exists());
 
@@ -55,6 +57,8 @@ pub fn test_install_apply_uninstall() {
 
     let pkg_name_apply = "AvaloniaCrossPlat-1.0.15-win-full.nupkg";
     let nupkg_apply = fixtures.join(pkg_name_apply);
+    // An older installed version has no standalone uninstall entry.
+    fs::remove_file(&uninstall_exe).unwrap();
     commands::apply(
         &locator,
         false,
@@ -73,9 +77,11 @@ pub fn test_install_apply_uninstall() {
 
     let locator = auto_locate_app_manifest(LocationContext::FromSpecifiedRootDir(tmp_buf.clone(), None)).unwrap();
     assert_eq!(semver::Version::parse("1.0.15").unwrap(), locator.get_manifest_version());
+    assert!(uninstall_exe.is_file());
 
-    commands::uninstall(&locator, false).unwrap();
+    commands::uninstall(&locator, false, false, None).unwrap();
     assert!(!tmp_buf.join("current").exists());
+    assert!(!uninstall_exe.exists());
 
     assert!(!lnk_desktop_1.exists());
     assert!(!lnk_start_1.exists());

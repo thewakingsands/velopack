@@ -231,10 +231,11 @@ fn install_impl(
 
     info!("Extracting Update.exe...");
     let _ = pkg
-        .extract_zip_predicate_to_path(|name| name.ends_with("Squirrel.exe"), updater_path)
+        .extract_zip_predicate_to_path(|name| name.ends_with("Squirrel.exe"), &updater_path)
         .map_err(|_| SetupError::UpdateExeMissing {
             app_title: locator.get_manifest_title(),
         })?;
+    super::uninstall::copy_uninstall_exe(&updater_path, locator.get_is_portable())?;
 
     let _ = pkg.extract_stubs_to_dir(locator.get_root_dir());
     let _ = tx.send(5);

@@ -40,6 +40,18 @@ pub fn btn_ok() -> String {
     format_message(BTN_OK, None)
 }
 
+pub fn btn_uninstall_keep_data() -> String {
+    format_message(BTN_UNINSTALL_KEEP_DATA, None)
+}
+
+pub fn btn_uninstall_delete_data() -> String {
+    format_message(BTN_UNINSTALL_DELETE_DATA, None)
+}
+
+pub fn uninstall_confirm_body() -> String {
+    format_message(UNINSTALL_CONFIRM_BODY, None)
+}
+
 pub fn elevate_header(app: &str) -> String {
     let mut args = FluentArgs::new();
     args.set("app_title", app.to_string());
@@ -143,6 +155,12 @@ pub fn title_uninstall(app: &str) -> String {
     let mut args = FluentArgs::new();
     args.set("app_title", app.to_string());
     format_message(TITLE_UNINSTALL, Some(&args))
+}
+
+pub fn uninstall_confirm_title(app: &str) -> String {
+    let mut args = FluentArgs::new();
+    args.set("app_title", app.to_string());
+    format_message(UNINSTALL_CONFIRM_TITLE, Some(&args))
 }
 
 pub fn uninstall_progress_header(app: &str) -> String {

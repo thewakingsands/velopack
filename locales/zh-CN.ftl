@@ -26,6 +26,12 @@ restart-body = 请在重新启动电脑后再次运行安装程序。
 missing-deps-header = { $app_title } 需要其他组件
 missing-deps-body = 运行 { $app_title } 需要以下组件：{ $deps }。是否现在下载并安装？
 
+# Uninstall confirmation (uninstall.rs)
+uninstall-confirm-title = 卸载 { $app_title }
+uninstall-confirm-body = 是否同时删除用户数据？用户数据包含应用设置、已安装的插件及其数据。
+btn-uninstall-keep-data = 保留用户数据并卸载
+btn-uninstall-delete-data = 删除用户数据并卸载
+
 # Uninstall with errors (uninstall)
 uninstall-errors-header = { $app_title } 已卸载，部分文件未能移除
 uninstall-errors-body = 有文件或文件夹仍被占用，未能移除。可以在关闭相关程序后手动删除。
